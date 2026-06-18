@@ -57,11 +57,11 @@
   - ❌ 霓虹辉光 / 发光晕染（no glowing neon blooms）
   - ❌ 渐变（no gradients）
 - **背景**：纯色、极深的藏青/森林绿（very dark navy / forest green，近乎黑色），单一实色。参考图实测背景为「极深藏青」与「纯黑」两类，均为单一实色、无渐变。
-- **字体**：清晰锐利的无衬线字体（crisp sans-serif typography）。
+- **字体**：统一使用 **Inter 字体家族**（Inter font family）——清晰锐利的几何无衬线字体。按文本层级匹配不同的 Inter 字重/字号/颜色（详见第 5 节字体层级表）。
 - **画幅与分辨率**：宽高比 16:9，4K 分辨率（如 3840×2160；版式基准画布 2048×1152）。
 
 > 英文原始约束（供生图平台直接使用）：
-> A strictly 2D flat design, minimalist corporate financial research infographic. Absolutely no 3D elements, no drop shadows, no glowing neon blooms, and no gradients. The background is a solid, very dark navy/forest green (almost black). The color palette is strictly restricted to vibrant neon lime green (primary accent), muted matte gold (secondary accent), pure white (primary text), and light grey (secondary lines). Crisp sans-serif typography. Reserve a clean, solid-color empty area in the absolute top-right corner — at least the top-right 14% width × 20% height — with no text, letters, wordmark or graphics, and no card borders, frame lines, dividers, axes, gridlines, icons, arrows or data labels entering or grazing it; this area is reserved for a logo added in post-production — do NOT draw any 'OSL' logo or lettering. Aspect ratio 16:9, 4k resolution, data journalism aesthetic.
+> A strictly 2D flat design, minimalist corporate financial research infographic. Absolutely no 3D elements, no drop shadows, no glowing neon blooms, and no gradients. The background is a solid, very dark navy/forest green (almost black). The color palette is strictly restricted to vibrant neon lime green (primary accent), muted matte gold (secondary accent), pure white (primary text), and light grey (secondary lines). All text uses the Inter font family: bold Inter headline, medium Inter subtitle, regular Inter body/data labels, and small light-grey Inter annotations. Reserve a clean, solid-color empty area in the absolute top-right corner — at least the top-right 14% width × 20% height — with no text, letters, wordmark or graphics, and no card borders, frame lines, dividers, axes, gridlines, icons, arrows or data labels entering or grazing it; this area is reserved for a logo added in post-production — do NOT draw any 'OSL' logo or lettering. Aspect ratio 16:9, 4k resolution, data journalism aesthetic.
 
 ---
 
@@ -109,6 +109,22 @@
 - **副标题/标语**：紧随主标题下方一行小字，凝练点题。实测样例：「From experimental to essential.」「Two instruments. Different strategic profiles.」「The framework that separates operators from gamblers.」
 - **标题用色**：以纯白为主；可将关键词单独染成霓虹绿做强调（如标题中的「Global settlement.」「USDC」）。
 - 文案保持机构研究口吻，简洁、笃定，不堆砌形容词。
+
+### 5.1 字体层级规范（Inter 字体家族）
+
+全图统一使用 **Inter 字体家族**。按文本层级匹配以下字重、相对字号与颜色（字号以 2048×1152 基准画布为参考，等比缩放到 4K）：
+
+| 层级 | 字体 / 字重 | 字号（@2048 基准） | 颜色 | 用法 |
+| --- | --- | --- | --- | --- |
+| **主标题（Title）** | Inter Bold（700）/ 可用 Extra-Bold 800 | 约 72–96px | 纯白 `#FFFFFF`，关键词可染霓虹绿 `#B3FF38` | 左上主标题，短促陈述句 |
+| **子标题 / 副标题（Subtitle）** | Inter Medium（500）/ Semi-Bold（600） | 约 32–40px | 浅灰 `#8A99A6` | 主标题下方一行点题小字 |
+| **正文 / 数据标签（Body / Data label）** | Inter Regular（400）/ Medium（500） | 约 24–30px | 纯白 `#FFFFFF`（关键数据可染霓虹绿） | 图表数据标签、卡片正文、轴上数值 |
+| **标注 / 注解（Annotation / Caption）** | Inter Regular（400）/ Light（300） | 约 18–22px | 浅灰 `#8A99A6` | 坐标轴标题、图例、脚注式说明、次级注解 |
+
+- 字重对比要清晰：标题 Bold、子标题 Medium、正文 Regular、标注 Light/Regular，形成稳定的视觉层级。
+- 颜色沿用第 3 节调色板：白色承载标题与主数据，浅灰承载子标题与标注，霓虹绿仅用于关键词/关键数据点睛。
+- 字间距（letter-spacing）保持紧凑利落，行距适中；全图字体风格统一为 Inter，不混入其他字族。
+- 中文文本若出现，使用与 Inter 气质一致的几何无衬线中文字体（如思源黑体 / 苹方风格），字重层级比照上表。
 
 ---
 
@@ -187,11 +203,11 @@ OSL 这套内容中反复出现、可直接复用的图表「词汇」：
 
 **中文版：**
 
-> 统一风格：严格 2D 扁平设计的极简企业级金融研究信息图，数据新闻美学；宽高比 16:9、4K 分辨率；背景为单一实色的极深藏青（近黑）或纯黑；调色板严格限定为霓虹青柠绿（`#B3FF38`，主强调，用于关键结论/关键数据/主图元）、哑光金（次强调，用于被对比的另一方/次级序列）、纯白（主标题与数据标签）、浅灰（副标题/分隔线/坐标轴/虚线网格）；清晰锐利的无衬线字体；细描边单色线性图标；绝不使用 3D、投影、霓虹辉光或渐变；左上角主标题（短促陈述句、可将关键词染霓虹绿）；**右上角预留一块干净的纯背景空白区（至少右上 14% 宽 × 20% 高），其中不放任何文字、字母、字标或图形，且不得有卡片描边、线框、分隔线、坐标轴、网格、图标、箭头或数据标签侵入或擦边，供后期叠加 Logo——切勿绘制任何「OSL」Logo 或字母**；严禁出现「OSL Research」或任何其他署名；图内不出现任何「Source」/数据来源标注（来源由用户在正文补充）。
+> 统一风格：严格 2D 扁平设计的极简企业级金融研究信息图，数据新闻美学；宽高比 16:9、4K 分辨率；背景为单一实色的极深藏青（近黑）或纯黑；调色板严格限定为霓虹青柠绿（`#B3FF38`，主强调，用于关键结论/关键数据/主图元）、哑光金（次强调，用于被对比的另一方/次级序列）、纯白（主标题与数据标签）、浅灰（副标题/分隔线/坐标轴/虚线网格）；全图文字统一使用 **Inter 字体家族**，按层级区分——主标题 Inter Bold（纯白，关键词可染霓虹绿）、子标题 Inter Medium（浅灰）、正文/数据标签 Inter Regular（纯白，关键数据可染霓虹绿）、标注/注解 Inter Light 或 Regular（浅灰）；细描边单色线性图标；绝不使用 3D、投影、霓虹辉光或渐变；左上角主标题（短促陈述句、可将关键词染霓虹绿）；**右上角预留一块干净的纯背景空白区（至少右上 14% 宽 × 20% 高），其中不放任何文字、字母、字标或图形，且不得有卡片描边、线框、分隔线、坐标轴、网格、图标、箭头或数据标签侵入或擦边，供后期叠加 Logo——切勿绘制任何「OSL」Logo 或字母**；严禁出现「OSL Research」或任何其他署名；图内不出现任何「Source」/数据来源标注（来源由用户在正文补充）。
 
 **英文版（ready-to-append）：**
 
-> Unified style: a strictly 2D flat-design, minimalist corporate financial-research infographic in a data-journalism aesthetic; 16:9 aspect ratio, 4K resolution; solid single-color very dark navy (almost black) or pure black background; palette strictly limited to vibrant neon lime green (#B3FF38, primary accent for key conclusions/key figures/main elements), muted matte gold (secondary accent for the opposing side/secondary series), pure white (titles and data labels) and light grey (subtitles, dividers, axes, dotted gridlines); crisp sans-serif typography; thin single-color line icons; absolutely no 3D, no drop shadows, no glowing neon blooms, no gradients; top-left bold headline as a short declarative sentence (key words may be set in neon green); reserve a clean, solid-color empty area in the absolute top-right corner — at least the top-right 14% width × 20% height — with no text, letters, wordmark or graphics of any kind, and no card borders, frame lines, dividers, axes, gridlines, icons, arrows or data labels entering or even grazing it, fully reserved for a logo composited in post-production — do NOT draw or render any 'OSL' logo or lettering anywhere; absolutely no "OSL Research" wordmark or any other byline anywhere; and no "Source"/attribution text anywhere in the image (the source is added by the user in the body copy).
+> Unified style: a strictly 2D flat-design, minimalist corporate financial-research infographic in a data-journalism aesthetic; 16:9 aspect ratio, 4K resolution; solid single-color very dark navy (almost black) or pure black background; palette strictly limited to vibrant neon lime green (#B3FF38, primary accent for key conclusions/key figures/main elements), muted matte gold (secondary accent for the opposing side/secondary series), pure white (titles and data labels) and light grey (subtitles, dividers, axes, dotted gridlines); all text set in the Inter font family with a clear hierarchy — title in Inter Bold (pure white, key words may be neon green), subtitle in Inter Medium (light grey), body and data labels in Inter Regular (pure white, key figures may be neon green), and annotations/captions in Inter Light or Regular (light grey); thin single-color line icons; absolutely no 3D, no drop shadows, no glowing neon blooms, no gradients; top-left bold headline as a short declarative sentence (key words may be set in neon green); reserve a clean, solid-color empty area in the absolute top-right corner — at least the top-right 14% width × 20% height — with no text, letters, wordmark or graphics of any kind, and no card borders, frame lines, dividers, axes, gridlines, icons, arrows or data labels entering or even grazing it, fully reserved for a logo composited in post-production — do NOT draw or render any 'OSL' logo or lettering anywhere; absolutely no "OSL Research" wordmark or any other byline anywhere; and no "Source"/attribution text anywhere in the image (the source is added by the user in the body copy).
 
 ---
 
