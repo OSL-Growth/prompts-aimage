@@ -25,23 +25,26 @@
 
 ### 1.1 生图阶段的 Logo 处理（强约束）
 
-- **生图提示词中绝不要求绘制 Logo**：相反，明确要求模型**在右上角预留一块干净的空白区（约整图右上 12% 宽 × 18% 高），其中不放置任何文字、字母、字标或图形**——为后期叠加 Logo 留白。
-- **提示词应包含的负向约束**：`do NOT draw, render or place any 'OSL' logo, wordmark, letters or text in the top-right corner; leave the top-right corner as clean empty background reserved for a logo added in post-production.`
-- 这样可彻底避免模型自绘 Logo 带来的「大小不一 / OS 错位 / 字母残缺 / 遮挡内容」等问题。
+- **生图提示词中绝不要求绘制 Logo**：相反，明确要求模型**在右上角预留一块干净的空白区（至少整图右上 14% 宽 × 20% 高），其中不放置任何文字、字母、字标或图形**——为后期叠加 Logo 留白。
+- **预留区必须是「纯背景」**：该区域只能是单一实色背景，**不得有任何元素侵入**，包括但不限于：卡片/容器的描边或边框线、表格分隔线、坐标轴、虚线网格、图例、图标、箭头、数据标签、连接线、色块边缘。线框/描边即便只是「擦边经过」右上角也不允许——必须把这些元素整体内缩、避开预留区。
+- **为何要量化且明确禁止线框**：实测发现仅说 "top-right corner" 不够，扁画幅（如 OG 1200×630）元素更挤，卡片描边/线框常擦进右上角，导致后期叠加的 Logo（宽=画宽 8%、距顶/右 60px，落于右上约 8% 宽 × 9% 高区域）与线框堆叠。预留区给到 14%×20% 留出充分余量，并显式列出禁止侵入的元素类型，才能保证 Logo 落位区干净。
+- **提示词应包含的负向约束**：`do NOT draw, render or place any 'OSL' logo, wordmark, letters or text in the top-right corner; keep the entire top-right reserve area (at least the top-right 14% width × 20% height) as clean solid-color empty background — no card borders, frame lines, dividers, axes, gridlines, icons, arrows, data labels or any graphic element may enter or even graze this area; leave it fully empty, reserved for a logo composited in post-production.`
+- 这样可彻底避免模型自绘 Logo 带来的「大小不一 / OS 错位 / 字母残缺 / 遮挡内容」，以及右上角线框与后期 Logo 堆叠等问题。
 
 ### 1.2 后期合成流程（确定性，由脚本执行）
 
-出图后用 `tools/logo/relogo.py` 批量叠加固定 Logo（依赖临时 Python venv + Pillow + scipy）：
+出图后用 `tools/logo/relogo.py` 批量叠加固定 Logo（依赖临时 Python venv + Pillow + scipy）。**目录约定（输入 / 输出分离）**：把第三方平台出的「无 Logo 原图」放进 `output/branded/_nologo/`，脚本将「已叠加 Logo 的成品」写入 `output/branded/_logo/`；原图只读留在 `_nologo/`，可随时安全重跑。
 
-1. **（兜底）清除残留旧 Logo**：若某图右上角仍被模型画了 Logo，脚本用连通域定位「最贴右上极角」的种子绿块，并合并同一垂直带、水平间距很小的相邻字母块，得到完整「OSL」bbox，用其紧邻的局部背景中位数色覆盖。**严格区分**：y 带不同的绿色正文内容（数据标签、绿表头、绿框、分隔线）绝不覆盖。
-2. **叠加固定 Logo**：把 `assets/brand/OSL_logo.png` 缩放到「画宽 8%」，置于右上角、距顶/右各 60px，alpha 合成。
-3. **输出到 `output/branded/`**，原图只读不改。
-4. **自检**：所有成品 Logo 落位一致（2048 画布下约 x[1827:1984] y[63:160]）、顶部边距区无残留绿、正文绿色内容处理前后 diff=0。
+1. **读取无 Logo 原图**：从 `output/branded/_nologo/` 只读读取每张图（缺省处理目录内全部 PNG，也可用 `--files` 指定）。
+2. **（兜底）清除残留旧 Logo**：若某图右上角仍被模型画了 Logo，脚本用连通域定位「最贴右上极角」的种子绿块，并合并同一垂直带、水平间距很小的相邻字母块，得到完整「OSL」bbox，用其紧邻的局部背景中位数色覆盖。**贴角护栏**：仅当合并块紧贴右上极角时才判为残留 Logo；y 带不同的绿色正文内容（数据标签、绿表头、绿框、分隔线）绝不覆盖。
+3. **叠加固定 Logo**：把 `assets/brand/OSL_logo.png` 缩放到「画宽 8%」，置于右上角、距顶/右各 60px，alpha 合成。
+4. **输出到 `output/branded/_logo/`**，原图只读不改。
+5. **自检**：所有成品 Logo 落位一致（2048 画布下约 x[1827:1984] y[63:160]）、顶部边距区无残留绿、正文绿色内容处理前后 diff=0。
 
 > 抠底素材生成脚本：`tools/logo/extract_logo.py`（一次性，已产出 `assets/brand/OSL_logo.png`）。
 
-> 英文原始约束（供生图平台直接使用，强调"留白、不画 Logo"）：
-> Reserve a clean empty area in the top-right corner (about the top-right 12% width × 18% height) with no text, letters, wordmark or graphics of any kind — this space is reserved for an OSL logo composited in post-production. Do NOT draw or render any 'OSL' logo or lettering anywhere in the image.
+> 英文原始约束（供生图平台直接使用，强调"留白、不画 Logo、线框勿入"）：
+> Reserve a clean, solid-color empty area in the top-right corner — at least the top-right 14% width × 20% height — with no text, letters, wordmark or graphics of any kind, and no card borders, frame lines, dividers, axes, gridlines, icons, arrows or data labels entering or grazing it. This space is reserved for an OSL logo composited in post-production. Do NOT draw or render any 'OSL' logo or lettering anywhere in the image.
 
 ---
 
@@ -58,7 +61,7 @@
 - **画幅与分辨率**：宽高比 16:9，4K 分辨率（如 3840×2160；版式基准画布 2048×1152）。
 
 > 英文原始约束（供生图平台直接使用）：
-> A strictly 2D flat design, minimalist corporate financial research infographic. Absolutely no 3D elements, no drop shadows, no glowing neon blooms, and no gradients. The background is a solid, very dark navy/forest green (almost black). The color palette is strictly restricted to vibrant neon lime green (primary accent), muted matte gold (secondary accent), pure white (primary text), and light grey (secondary lines). Crisp sans-serif typography. Reserve a clean empty area in the absolute top-right corner (no text, letters, wordmark or graphics) for a logo added in post-production — do NOT draw any 'OSL' logo or lettering. Aspect ratio 16:9, 4k resolution, data journalism aesthetic.
+> A strictly 2D flat design, minimalist corporate financial research infographic. Absolutely no 3D elements, no drop shadows, no glowing neon blooms, and no gradients. The background is a solid, very dark navy/forest green (almost black). The color palette is strictly restricted to vibrant neon lime green (primary accent), muted matte gold (secondary accent), pure white (primary text), and light grey (secondary lines). Crisp sans-serif typography. Reserve a clean, solid-color empty area in the absolute top-right corner — at least the top-right 14% width × 20% height — with no text, letters, wordmark or graphics, and no card borders, frame lines, dividers, axes, gridlines, icons, arrows or data labels entering or grazing it; this area is reserved for a logo added in post-production — do NOT draw any 'OSL' logo or lettering. Aspect ratio 16:9, 4k resolution, data journalism aesthetic.
 
 ---
 
@@ -89,7 +92,7 @@
 - **基准画布**：2048×1152（16:9）；输出 4K（3840×2160）。
 - **稳定布局栅格**：
   - 左上：主标题（白色粗体）。**此处不放任何「OSL Research」署名**。
-  - 右上：**预留干净空白区，生图阶段不绘制任何 Logo/文字**；成品 Logo 由后期脚本叠加（宽 8%、距顶/右 60px，见第 1 节）。主体内容不得侵入该右上预留区。
+  - 右上：**预留干净空白区（至少右上 14% 宽 × 20% 高），生图阶段不绘制任何 Logo/文字**；成品 Logo 由后期脚本叠加（宽 8%、距顶/右 60px，见第 1 节）。主体内容、卡片描边、线框、分隔线、坐标轴、图标等**任何元素都不得侵入或擦边**该右上预留区。
   - 中部：核心图表/信息图主体，居中铺排，对齐清晰栅格。
   - 左下/右下：**不放任何「Source」数据来源标注，也不放「OSL Research」或任何其他署名**（来源由用户在正文补充）。
 - **留白**：信息密度适中、模块之间留足呼吸空间；元素严格对齐，边界利落。
@@ -184,11 +187,11 @@ OSL 这套内容中反复出现、可直接复用的图表「词汇」：
 
 **中文版：**
 
-> 统一风格：严格 2D 扁平设计的极简企业级金融研究信息图，数据新闻美学；宽高比 16:9、4K 分辨率；背景为单一实色的极深藏青（近黑）或纯黑；调色板严格限定为霓虹青柠绿（`#B3FF38`，主强调，用于关键结论/关键数据/主图元）、哑光金（次强调，用于被对比的另一方/次级序列）、纯白（主标题与数据标签）、浅灰（副标题/分隔线/坐标轴/虚线网格）；清晰锐利的无衬线字体；细描边单色线性图标；绝不使用 3D、投影、霓虹辉光或渐变；左上角主标题（短促陈述句、可将关键词染霓虹绿）；**右上角预留一块干净空白区（不放任何文字、字母、字标或图形），供后期叠加 Logo——切勿绘制任何「OSL」Logo 或字母**；严禁出现「OSL Research」或任何其他署名；图内不出现任何「Source」/数据来源标注（来源由用户在正文补充）。
+> 统一风格：严格 2D 扁平设计的极简企业级金融研究信息图，数据新闻美学；宽高比 16:9、4K 分辨率；背景为单一实色的极深藏青（近黑）或纯黑；调色板严格限定为霓虹青柠绿（`#B3FF38`，主强调，用于关键结论/关键数据/主图元）、哑光金（次强调，用于被对比的另一方/次级序列）、纯白（主标题与数据标签）、浅灰（副标题/分隔线/坐标轴/虚线网格）；清晰锐利的无衬线字体；细描边单色线性图标；绝不使用 3D、投影、霓虹辉光或渐变；左上角主标题（短促陈述句、可将关键词染霓虹绿）；**右上角预留一块干净的纯背景空白区（至少右上 14% 宽 × 20% 高），其中不放任何文字、字母、字标或图形，且不得有卡片描边、线框、分隔线、坐标轴、网格、图标、箭头或数据标签侵入或擦边，供后期叠加 Logo——切勿绘制任何「OSL」Logo 或字母**；严禁出现「OSL Research」或任何其他署名；图内不出现任何「Source」/数据来源标注（来源由用户在正文补充）。
 
 **英文版（ready-to-append）：**
 
-> Unified style: a strictly 2D flat-design, minimalist corporate financial-research infographic in a data-journalism aesthetic; 16:9 aspect ratio, 4K resolution; solid single-color very dark navy (almost black) or pure black background; palette strictly limited to vibrant neon lime green (#B3FF38, primary accent for key conclusions/key figures/main elements), muted matte gold (secondary accent for the opposing side/secondary series), pure white (titles and data labels) and light grey (subtitles, dividers, axes, dotted gridlines); crisp sans-serif typography; thin single-color line icons; absolutely no 3D, no drop shadows, no glowing neon blooms, no gradients; top-left bold headline as a short declarative sentence (key words may be set in neon green); reserve a clean empty area in the absolute top-right corner (no text, letters, wordmark or graphics of any kind) for a logo composited in post-production — do NOT draw or render any 'OSL' logo or lettering anywhere; absolutely no "OSL Research" wordmark or any other byline anywhere; and no "Source"/attribution text anywhere in the image (the source is added by the user in the body copy).
+> Unified style: a strictly 2D flat-design, minimalist corporate financial-research infographic in a data-journalism aesthetic; 16:9 aspect ratio, 4K resolution; solid single-color very dark navy (almost black) or pure black background; palette strictly limited to vibrant neon lime green (#B3FF38, primary accent for key conclusions/key figures/main elements), muted matte gold (secondary accent for the opposing side/secondary series), pure white (titles and data labels) and light grey (subtitles, dividers, axes, dotted gridlines); crisp sans-serif typography; thin single-color line icons; absolutely no 3D, no drop shadows, no glowing neon blooms, no gradients; top-left bold headline as a short declarative sentence (key words may be set in neon green); reserve a clean, solid-color empty area in the absolute top-right corner — at least the top-right 14% width × 20% height — with no text, letters, wordmark or graphics of any kind, and no card borders, frame lines, dividers, axes, gridlines, icons, arrows or data labels entering or even grazing it, fully reserved for a logo composited in post-production — do NOT draw or render any 'OSL' logo or lettering anywhere; absolutely no "OSL Research" wordmark or any other byline anywhere; and no "Source"/attribution text anywhere in the image (the source is added by the user in the body copy).
 
 ---
 

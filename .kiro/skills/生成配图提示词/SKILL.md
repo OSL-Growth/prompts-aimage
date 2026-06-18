@@ -120,9 +120,9 @@ inputs:
    - **图片类型**：标明配图类别与具体形态（如「数据可视化 — 量化对比图」「概念表达 — 概念思维导图」）。
    - **画面 / 图表描述**：一段**自包含**、可直接复制到第三方生图平台的具体描述。
 
-3. **Logo 预留指令（强约束，AC 3.9、需求 9.1）**：每条 Image_Prompt 的画面/图表描述都**必须**包含「**右上角预留一块干净空白区、不绘制任何 OSL Logo/字标/字母/文字**」的指令，且**严禁**要求生图模型绘制 OSL Logo 或任何字母/文字。原因：Logo 由出图后的确定性脚本（`tools/logo/relogo.py`）统一叠加，生图阶段绘制会导致尺寸不一、字母错位、遮挡内容。
+3. **Logo 预留指令（强约束，AC 3.9、需求 9.1）**：每条 Image_Prompt 的画面/图表描述都**必须**包含「**右上角预留一块干净的纯背景空白区（至少右上 14% 宽 × 20% 高）、其中不绘制任何 OSL Logo/字标/字母/文字，且不得有卡片描边、线框、分隔线、坐标轴、网格、图标、箭头或数据标签侵入或擦边**」的指令，且**严禁**要求生图模型绘制 OSL Logo 或任何字母/文字。原因：Logo 由出图后的确定性脚本（`tools/logo/relogo.py`）统一叠加（落于右上约 8% 宽 × 9% 高区域），生图阶段绘制会导致尺寸不一、字母错位；而右上角若残留线框/卡片描边，会与后期叠加的 Logo 堆叠（实测在扁画幅 OG 图上尤其常见）。
    - 正向预留 + 负向禁绘措辞须与 `styles/Style_Guide.md` 第 1.1 节保持一致，例如英文负向约束：
-     `do NOT draw, render or place any 'OSL' logo, wordmark, letters or text in the top-right corner; leave the top-right corner as clean empty background reserved for a logo added in post-production.`
+     `do NOT draw, render or place any 'OSL' logo, wordmark, letters or text in the top-right corner; keep the entire top-right reserve area (at least the top-right 14% width × 20% height) as clean solid-color empty background — no card borders, frame lines, dividers, axes, gridlines, icons, arrows, data labels or any graphic element may enter or even graze this area; leave it fully empty, reserved for a logo composited in post-production.`
 
 4. **忠于原文 / 不臆造（需求 3.4，遵循 image-prompt-quality.md）**：
    - 画面/图表描述中的主体、关系、数据、结论、场景要素都**必须能在原文中找到直接依据**。
@@ -172,16 +172,16 @@ inputs:
 
 > **重要边界**：本阶段发生在「用户已携 Prompt_Document 赴第三方平台生成图片**之后**」，是一个**独立于提示词流水线**的确定性后处理步骤，由脚本完成而非 LLM。本技能在此仅说明流程与产物位置，供用户在出图后执行。
 
-**目标**：把固定的透明底 Logo 素材以统一尺寸/位置叠加到每张配图右上角，使全批次 Logo 逐字节一致；成品写入 `output/branded/`，原图只读不改。
+**目标**：把固定的透明底 Logo 素材以统一尺寸/位置叠加到每张配图右上角，使全批次 Logo 逐字节一致；无 Logo 原图放在 `output/branded/_nologo/`，成品写入 `output/branded/_logo/`，原图只读不改。
 
 **前提**：提示词阶段已要求每张图右上角预留干净空白（AC 3.9、需求 9.1），故出图后右上角通常已是可叠加 Logo 的留白区。
 
 **步骤（由 `tools/logo/relogo.py` 执行，依赖临时 Python venv + Pillow + scipy）**：
 
-1. **只读读取生成图**（需求 9.8）：脚本对原始生成图片只读访问，绝不修改原图。
-2. **残留旧 Logo 检测与覆盖（需求 9.5、9.6）**：若某图右上角仍被模型自绘了 Logo，脚本用连通域定位「最贴右上极角」的种子绿块，合并同一垂直带、水平间距很小的相邻字母块得到完整「OSL」bbox，用其紧邻局部背景中位数色覆盖；**严格不触碰** `y` 带不同的合法绿色内容（数据标签、绿表头、分隔线、图表元素）。
+1. **只读读取生成图**（需求 9.8）：脚本从 `output/branded/_nologo/` 对原始生成图片只读访问，绝不修改原图。
+2. **残留旧 Logo 检测与覆盖（需求 9.5、9.6）**：若某图右上角仍被模型自绘了 Logo，脚本用连通域定位「最贴右上极角」的种子绿块，合并同一垂直带、水平间距很小的相邻字母块得到完整「OSL」bbox，用其紧邻局部背景中位数色覆盖；带**贴角护栏**（仅当合并块紧贴右上极角时才判为残留 Logo），**严格不触碰** `y` 带不同的合法绿色内容（数据标签、绿表头、分隔线、图表元素）。
 3. **叠加固定 Logo（需求 9.2、9.3、9.4）**：把 `assets/brand/OSL_logo.png` 缩放到「画宽 8%」，置于右上角、距顶/右各 60px，做 alpha 合成；同一批次所有图使用相同素材、相对尺寸与边距（需求 9.9）。
-4. **输出成品（需求 9.7）**：写入 `output/branded/`。
+4. **输出成品（需求 9.7）**：写入 `output/branded/_logo/`。
 5. **自检**：成品 Logo 落位一致（2048 画布下约 x[1827:1984] y[63:160]）、顶部边距区无残留绿、正文绿色内容处理前后 diff=0。
 
 > 素材来源：`assets/brand/OSL_logo.png` 由一次性脚本 `tools/logo/extract_logo.py` 从品牌源文件抠底生成（裁切到字形、移除深色背景、统一品牌绿 `#B3FF38`、抗锯齿透明底）。
@@ -243,7 +243,8 @@ inputs:
 | 目录缺失 | 五个必需目录中任一不存在 | 自动创建缺失目录、保留既有文件、汇报就绪状态 | 1.2, 1.3, 1.4 |
 | 空文章 / 无可提取段落 | 文章为空或无可识别结构 | 报告内容不足、不臆造、生成仅含文档头的文档或提示补充 | 2.4, 5.3 |
 | styles/ 多候选文件 | `styles/` 下不止一个 Markdown 文件 | 优先 `Style_Guide.md`；无主文件则请用户确认 | 3.5 |
-| 提示词遗漏 Logo 预留指令 | 某条提示词未含「右上角预留留白、不绘制 Logo」约束 | 生成时强制补入正向预留 + 负向禁绘措辞；自检阶段逐条核对 | 3.9, 9.1 |
+| 提示词遗漏 Logo 预留指令 | 某条提示词未含「右上角预留留白、不绘制 Logo」约束 | 生成时强制补入正向预留（≥14%×20% 纯背景）+ 负向禁绘 + 禁止线框侵入措辞；自检阶段逐条核对 | 3.9, 9.1 |
+| 右上预留区被线框/卡片描边侵入 | 扁画幅（如 OG 1200×630）元素拥挤，线框擦进右上角，后期 Logo 与之堆叠 | 提示词须量化预留区（≥14%×20%）并显式禁止卡片描边/线框/分隔线/坐标轴/图标侵入或擦边；扁画幅尤其注意 | 3.9, 9.1 |
 | 出图后右上角残留自绘 Logo | 模型未遵循预留指令、仍画了 Logo | 阶段四由 `relogo.py` 定位 OSL bbox 并用局部背景覆盖，保合法绿内容不变 | 9.5, 9.6 |
 | 非 2048 宽画布 | 生成图宽度非基准 2048 | Logo 宽按 `round(width×0.08)` 比例换算、边距固定 60px | 9.2, 9.3, 9.4 |
 
@@ -263,7 +264,7 @@ inputs:
 - [ ] 每个段落恰好一个分类标记（`Data_Rich_Segment` / `Logic_Segment`）。
 - [ ] 数据段落配「数据可视化」、逻辑段落配「概念表达」，类别与分类一致。
 - [ ] 每条提示词三字段齐全且非空，描述仅源于原文、无臆造。
-- [ ] 每条提示词均含「右上角预留干净空白、不绘制 OSL Logo/字母/文字」的预留指令，无任何要求绘制 Logo 的表述（AC 3.9、需求 9.1）。
+- [ ] 每条提示词均含「右上角预留干净纯背景空白区（至少 14% 宽 × 20% 高）、不绘制 OSL Logo/字母/文字、且无线框/描边/分隔线/坐标轴/图标侵入或擦边」的预留指令，无任何要求绘制 Logo 的表述（AC 3.9、需求 9.1）。
 - [ ] Style_Guide 存在则全条目统一应用风格并在文档头标注「已应用风格」；缺失则报告并优雅降级。
 - [ ] 提示词按原文行文顺序编号排列，覆盖完整、无遗漏无重复。
 - [ ] 输出文件名为 `[Article_Name]aimage.md` 且位于 `output/`；同名文件已先提示再覆盖。
